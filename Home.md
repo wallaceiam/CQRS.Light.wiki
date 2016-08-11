@@ -1,3 +1,3 @@
-# Welcome to the DDD.Light wiki!
+# Welcome to the CQRS.Light wiki!
 
 
