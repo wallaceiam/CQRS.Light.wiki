@@ -3,6 +3,7 @@
 The following tutorial was taken from [http://cqrs.nu/](http://cqrs.nu/) and adapted to be used with CQRS.Light
 
 [Part 1: Design](https://github.com/wallaceiam/CQRS.Light/wiki/Quickstart#part-1-design)
+[Part 2: Domain Logic](https://github.com/wallaceiam/CQRS.Light/wiki/Quickstart#part-2-domain-logic)
 
 ## Part 1: Design
 
@@ -75,3 +76,5 @@ Concretely, an aggregate is either:
 This is demanding from a design perspective, as it forces us to **identify and segregate business concepts**. It also means we have to really **focus on consistency boundaries**.
 
 Our current example has been carefully selected to have just one aggregate type - namely, a tab. However, in most systems you will have more work to do in order to identify aggregates. The authors of this tutorial have found that starting from the events and commands, then trying to group them based on invariants (business rules you need to uphold), is a good strategy.
+
+## Part 2: Domain Logic
