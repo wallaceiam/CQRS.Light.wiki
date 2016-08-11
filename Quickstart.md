@@ -2,7 +2,7 @@
 
 The following tutorial was taken from [http://cqrs.nu/](http://cqrs.nu/) and adapted to be used with CQRS.Light
 
-[Part 1: Design](https://github.com/wallaceiam/CQRS.Light/wiki/Quickstart/_edit#part-1-design)
+[Part 1: Design](https://github.com/wallaceiam/CQRS.Light/wiki/Quickstart#part-1-design)
 
 ## Part 1: Design
 
