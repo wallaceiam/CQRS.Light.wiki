@@ -18,8 +18,12 @@ The command looks very similar, in this particular case:
 ```csharp
 public class OpenTab
 {
-    public Guid Id;
+    public Guid TabId;
     public int TableNumber;
     public string Waiter;
 }
 ```
+
+Once again, there is no inheritance requirement, but we again require a **field Id of type Guid**, to identify the aggregate the command is aimed at.
+
+On conventions, you may wonder whether we should suffix our command and event type names with Command and Event. The answer is that no, it just creates noise. It turns out that humans are really rather good at knowing if a verb is an imperative ("Cook me a spicy burrito!") or in the past tense ("I cooked you a spicy burrito, but then my chihuahua ate it").
