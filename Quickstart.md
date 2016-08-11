@@ -5,7 +5,7 @@ The following tutorial was taken from [http://cqrs.nu/](http://cqrs.nu/) and ada
 ## Part 1: Design
 
 ### The Domain
-For this tutorial, we'll work in the cafe domain. Our focus will be on the concept of a **tab**, which tracks the visit of an individual or group to the cafe. When people arrive to the cafe and take a table, a tab is **opened**. They may then **order **drinks and food. **Drinks **are **served **immediately by the table staff, however **food **must be cooked by a chef. Once the chef has **prepared **the food, it can then be **served**.
+For this tutorial, we'll work in the cafe domain. Our focus will be on the concept of a **tab**, which tracks the visit of an individual or group to the cafe. When people arrive to the cafe and take a table, a tab is **opened**. They may then **order** drinks and food. **Drinks** are **served** immediately by the table staff, however **food** must be cooked by a chef. Once the chef has **prepared** the food, it can then be **served**.
 
 During their time at the restaurant, visitors may **order **extra food or drinks. If they realize they ordered the wrong thing, they may **amend **the order - but not after the food and drink has been served to and accepted by them.
 
