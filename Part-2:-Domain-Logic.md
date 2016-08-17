@@ -348,3 +348,17 @@ public class TabAggregate : AggregateRoot
     }
 }
 ```
+
+
+
+
+
+
+
+
+
+## Domain First
+
+We have been able to focus strongly on the domain and its language as we have gone about our development. Along the way, we discovered new failure modes and incorporated those into our model. We didn't have to be concerned with the details of persistence, or use any mock/stub objects to keep our business logic isolated from the environment. And the tests that we have built are really just data, which we could easily use to produce a report or some other document that we can discuss with a domain expert.
+
+While focusing on the domain and domain logic is important, it's not the only thing we must develop in order to have a complete system. In fact, at present our system can only accept/reject commands. We have nothing that we can query for current state. This is what we will be concerned with in the next section.
