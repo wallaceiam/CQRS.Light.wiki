@@ -52,6 +52,11 @@ public class TabAggregate : AggregateRoot
         :base(aggregateBus)
     {
     }
+
+    public Task OpenTab(Guid id, int tableNumber, string waiter)
+    {
+        return Task.FromResult<object>(null);
+    }
 }
 ```
 
@@ -76,3 +81,5 @@ public class TabTests : BDDTest<TabAggregate>
     }
 }
 ```
+
+The test says that **given** we have no event history for the tab, **when** the OpenTab method is called, **then** we expect a TabOpened event to be produced.
