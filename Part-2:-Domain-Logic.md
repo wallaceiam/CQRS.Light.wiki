@@ -232,3 +232,63 @@ public void CanNotOrderWithUnopenedTab()
     .ThenFailWith<TabNotOpen>();
 }
 ```
+
+Let's implement the minimum to make the test pass:
+
+```csharp
+public async Task PlaceOrder(List<OrderedItem> items)
+{
+    throw new TabNotOpen();
+}
+```
+
+With that detail taken care of, now it's time to write some more interesting tests. We map out three cases of ordering: just drinks, just food, and a mix of food and drink. We want to make sure that items are categorized into the correct events, and that empty drink or food order events are not emitted.
+
+```csharp
+[TestMethod]
+public void CanPlaceDrinksOrder()
+{
+    var testId = Guid.NewGuid();
+    var testTable = 42;
+    var testWaiter = "Derek";
+    var testDrink1 = new OrderedItem() { Description = "Test Drink 1", IsDrink = true, MenuNumber = 4, Price = 5.00M };
+    var testDrink2 = new OrderedItem() { Description = "Test Drink 2", IsDrink = true, MenuNumber = 5, Price = 5.95M };
+
+    Given(new TabOpened(testId, testTable, testWaiter))
+    .When(x => x.PlaceOrder(new List<OrderedItem> { testDrink1, testDrink2 }))
+    .Then(new DrinksOrdered(testId, new List<OrderedItem> { testDrink1, testDrink2 }));
+}
+
+[TestMethod]
+public void CanPlaceFoodOrder()
+{
+    var testId = Guid.NewGuid();
+    var testTable = 42;
+    var testWaiter = "Derek";
+    var testFood1 = new OrderedItem() { Description = "Test Food 1", IsDrink = false, MenuNumber = 8, Price = 10.95M };
+    var testFood2 = new OrderedItem() { Description = "Test Food 2", IsDrink = false, MenuNumber = 9, Price = 15.95M };
+
+    Given(new TabOpened(testId, testTable, testWaiter))
+    .When(x => x.PlaceOrder(new List<OrderedItem>() { testFood1, testFood2 }))
+    .Then(new FoodOrdered(testId, new List<OrderedItem>() { testFood1, testFood2 }));
+}
+
+[TestMethod]
+public void CanPlaceFoodAndDrinkOrder()
+{
+    var testId = Guid.NewGuid();
+    var testTable = 42;
+    var testWaiter = "Derek";
+    var testFood1 = new OrderedItem() { Description = "Test Food 1", IsDrink = false, MenuNumber = 8, Price = 10.95M };
+    var testDrink2 = new OrderedItem() { Description = "Test Drink 2", IsDrink = true, MenuNumber = 5, Price = 5.95M };
+
+    Given(new TabOpened(testId, testTable, testWaiter))
+    .When(x => x.PlaceOrder(new List<OrderedItem> { testFood1, testDrink2 }))
+    .Then(new FoodOrdered(testId, new List<OrderedItem>() { testFood1 }))
+    .AndThen(new DrinksOrdered(testId, new List<OrderedItem>() { testDrink2 }));
+}
+```
+
+All three of our new tests fail in the same way: Exception of type 'TabNotOpen' was thrown.
+
+Now that we have tests with events in the given section, we have history. The aggregate plays an important role in turning that event history into a representation of current state. It does so by implementing the ApplyEvent method for each relevant event type. The ApplyEvent method it requires should update the aggregate's state based on the event and its data. In this particular case, we don't actually care about the content of the event, just that it has taken place.
