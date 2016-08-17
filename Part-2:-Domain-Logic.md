@@ -83,3 +83,15 @@ public class TabTests : BDDTest<TabAggregate>
 ```
 
 The test says that **given** we have no event history for the tab, **when** the OpenTab method is called, **then** we expect a TabOpened event to be produced.
+
+## From Fail to Pass
+
+We can already run our first test. And, predictably, it fails.
+
+Happily, however, the error it fails with gives us a big hint what to do next:
+
+```
+Test Name:	CanOpenANewTab
+Result Message:	Assert.Fail failed. No events raised; expected at least TabOpened to be raised.
+```
+
