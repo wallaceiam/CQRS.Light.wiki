@@ -284,11 +284,67 @@ public void CanPlaceFoodAndDrinkOrder()
 
     Given(new TabOpened(testId, testTable, testWaiter))
     .When(x => x.PlaceOrder(new List<OrderedItem> { testFood1, testDrink2 }))
-    .Then(new FoodOrdered(testId, new List<OrderedItem>() { testFood1 }))
-    .AndThen(new DrinksOrdered(testId, new List<OrderedItem>() { testDrink2 }));
+    .Then(new DrinksOrdered(testId, new List<OrderedItem>() { testDrink2 }))
+    .AndThen(new FoodOrdered(testId, new List<OrderedItem>() { testFood1 }));
 }
 ```
 
 All three of our new tests fail in the same way: Exception of type 'TabNotOpen' was thrown.
 
-Now that we have tests with events in the given section, we have history. The aggregate plays an important role in turning that event history into a representation of current state. It does so by implementing the ApplyEvent method for each relevant event type. The ApplyEvent method it requires should update the aggregate's state based on the event and its data. In this particular case, we don't actually care about the content of the event, just that it has taken place.
+Now that we have tests with events in the given section, we have history. The aggregate plays an important role in turning that event history into a representation of current state. It does so by implementing the ApplyEvent method for each relevant event type. The ApplyEvent method it requires should update the aggregate's state based on the event and its data. Let's fill in the aggregate so we can pass the tests:
+
+```csharp
+public class TabAggregate : AggregateRoot
+{
+    private bool isOpen = false;
+
+    public TabAggregate(IAggregateBus aggregateBus)
+        :base(aggregateBus)
+    {
+        this.AllItemsOrdered = new List<OrderedItem>();
+    }
+
+    public int TableNumber { get; private set; }
+    public string Waiter { get; private set; }
+    public List<OrderedItem> AllItemsOrdered { get; private set; }
+
+
+    public async Task OpenTab(Guid id, int tableNumber, string waiter)
+    {
+        await this.PublishAndApplyEventAsync<TabOpened>(
+            new TabOpened(id, tableNumber, waiter));
+    }
+
+    public async Task PlaceOrder(List<OrderedItem> items)
+    {
+        if (!this.isOpen)
+            throw new TabNotOpen();
+
+        var drinks = items.Where(i => i.IsDrink).ToList();
+        if (drinks.Any())
+            await this.PublishAndApplyEventAsync(new DrinksOrdered(this.Id, drinks));
+
+        var food = items.Where(i => !i.IsDrink).ToList();
+        if (food.Any())
+            await this.PublishAndApplyEventAsync(new FoodOrdered(this.Id, food));
+    }
+
+    private void ApplyEvent(TabOpened @event)
+    {
+        this.Id = @event.TabId;
+        this.TableNumber = @event.TableNumber;
+        this.Waiter = @event.Waiter;
+        this.isOpen = true;
+    }
+
+    private void ApplyEvent(DrinksOrdered @event)
+    {
+        this.AllItemsOrdered.AddRange(@event.Items);
+    }
+
+    private void ApplyEvent(FoodOrdered @event)
+    {
+        this.AllItemsOrdered.AddRange(@event.Items);
+    }
+}
+```
