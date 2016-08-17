@@ -95,3 +95,56 @@ Test Name:	CanOpenANewTab
 Result Message:	Assert.Fail failed. No events raised; expected at least TabOpened to be raised.
 ```
 
+Let's go about implementing the TabAggregate's OpenTab method:
+
+```csharp
+public class TabAggregate : AggregateRoot
+{
+    public TabAggregate(IAggregateBus aggregateBus)
+        :base(aggregateBus)
+    {
+    }
+
+    public async Task OpenTab(Guid id, int tableNumber, string waiter)
+    {
+        await this.PublishAndApplyEventAsync<TabOpened>(
+            new TabOpened(id, tableNumber, waiter));
+    }
+}
+```
+
+And now we can rerun our test.  Still red?!  But at least it gives us another hint as to what to do next.
+
+Test Name:	CanOpenANewTab
+Result Message:	
+Test method CQRS.Light.Tutorial.Tests.TabTests.CanOpenANewTab threw exception: 
+System.ApplicationException: CQRS.Light.Core.AggregateRoot -> ApplyEventOnAggregate: Failed to apply event on aggregate type: CQRS.Light.Tutorial.TabAggregate through reflection. Event type CQRS.Light.Tutorial.Events.TabOpened did not get applied. _Are you missing a private ApplyEvent(CQRS.Light.Tutorial.Events.TabOpened @event) on CQRS.Light.Tutorial.TabAggregate?_ ---> System.NullReferenceException: Object reference not set to an instance of an object.
+
+So lets implement some more
+
+```csharp
+public class TabAggregate : AggregateRoot
+{
+    public TabAggregate(IAggregateBus aggregateBus)
+        :base(aggregateBus)
+    {
+
+    }
+
+    public int TableNumber { get; private set; }
+    public string Waiter { get; private set; }
+
+    public async Task OpenTab(Guid id, int tableNumber, string waiter)
+    {
+        await this.PublishAndApplyEventAsync<TabOpened>(
+            new TabOpened(id, tableNumber, waiter));
+    }
+
+    private void ApplyEvent(TabOpened @event)
+    {
+        this.Id = @event.TabId;
+        this.TableNumber = @event.TableNumber;
+        this.Waiter = @event.Waiter;
+    }
+}
+```
