@@ -192,3 +192,43 @@ public class FoodOrdered
     }
 }
 ```
+
+They share the OrderedItem class. While it is important that events remain independent of each other, re-use of this kind is not problematic.
+
+The command is unsurprising:
+
+```csharp
+public class PlaceOrder
+{
+    public Guid TabId { get; protected set; }
+    public List<OrderedItem> Items { get; protected set; }
+
+    public PlaceOrder(Guid tabId, List<OrderedItem> items)
+    {
+        this.TabId = tabId;
+        this.Items = items;
+    }
+}
+```
+
+Now for the test. The tab should be opened before placing an order. At this point, we realize that we didn't identify that failure mode earlier. That's fine; the process of writing tests often brings about such clarifications. So we add an exception type:
+
+```csharp
+public class TabNotOpen : Exception
+{
+}
+```
+
+You can create a file per exception type, but it can be much less clutter to create an Exceptions.cs and put all of the exceptions for an aggregate into it. Next, we write a test:
+
+```csharp
+[TestMethod]
+public void CanNotOrderWithUnopenedTab()
+{
+    var testDrink = new OrderedItem() { Description = "Test Drink", IsDrink = true, MenuNumber = 4, Price = 5.0M };
+
+    Given()
+    .When(x => x.PlaceOrder(new List<OrderedItem> { testDrink }))
+    .ThenFailWith<TabNotOpen>();
+}
+```
