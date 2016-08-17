@@ -39,6 +39,8 @@ public class OpenTab
 ```
 Once again, there is no inheritance requirement, but we again require a **field Id of type Guid**, to identify the aggregate the command is aimed at.
 
+The setters are protected as an event should be immutable.
+
 On conventions, you may wonder whether we should suffix our command and event type names with Command and Event. The answer is that no, it just creates noise. It turns out that humans are really rather good at knowing if a verb is an imperative ("Cook me a spicy burrito!") or in the past tense ("I cooked you a spicy burrito, but then my chihuahua ate it").
 
 ## Building Our First Test
@@ -145,6 +147,48 @@ public class TabAggregate : AggregateRoot
         this.Id = @event.TabId;
         this.TableNumber = @event.TableNumber;
         this.Waiter = @event.Waiter;
+    }
+}
+```
+
+So what do we have going on? The OpenTab method creates a new event TabOpened and then will publish and apply the event on the event bus.  Behind the scenes, the event bus will record this event occurred and then call the ApplyEvent method on the Aggregate once the event has been record.  
+
+If you want to restore the aggregate, the event bus simply iterates over all the recorded events and called the appropriate ApplyEvent method.  Pretty cool.
+
+## Taking Orders
+
+Next, we'll look at the process of taking orders. First up, we'll define the DrinksOrdered and FoodOrdered events.
+
+```csharp
+public class OrderedItem
+{
+    public int MenuNumber { get; set; }
+    public string Description { get; set; }
+    public bool IsDrink { get; set; }
+    public decimal Price { get; set; }
+}
+
+public class DrinksOrdered
+{
+    public Guid TabId { get; protected set; }
+    public List<OrderedItem> Items { get; protected set; }
+
+    public DrinksOrdered(Guid tabId, List<OrderedItem> items)
+    {
+        this.TabId = tabId;
+        this.Items = items;
+    }
+}
+
+public class FoodOrdered
+{
+    public Guid TabId { get; protected set; }
+    public List<OrderedItem> Items { get; protected set; }
+
+    public FoodOrdered(Guid tabId, List<OrderedItem> items)
+    {
+        this.TabId = tabId;
+        this.Items = items;
     }
 }
 ```
