@@ -5,9 +5,16 @@ All scenarios start with the opening of a tab, so we'll start there. First, we d
 ```csharp
 public class TabOpened
 {
-    public Guid Id;
-    public int TableNumber;
-    public string Waiter;
+    public Guid TabId { get; protected set; }
+    public int TableNumber { get; protected set; }
+    public string Waiter { get; protected set; }
+
+    public TabOpened(Guid tabId, int tableNumber, string waiter)
+    {
+        this.TabId = tabId;
+        this.TableNumber = tableNumber;
+        this.Waiter = waiter;
+    }
 }
 ```
 
@@ -18,12 +25,54 @@ The command looks very similar, in this particular case:
 ```csharp
 public class OpenTab
 {
-    public Guid TabId;
-    public int TableNumber;
-    public string Waiter;
+    public Guid TabId { get; protected set; }
+    public int TableNumber { get; protected set; }
+    public string Waiter { get; protected set; }
+
+    public OpenTab(Guid tabId, int tableNumber, string waiter)
+    {
+        this.TabId = tabId;
+        this.TableNumber = tableNumber;
+        this.Waiter = waiter;
+    }
 }
 ```
-
 Once again, there is no inheritance requirement, but we again require a **field Id of type Guid**, to identify the aggregate the command is aimed at.
 
 On conventions, you may wonder whether we should suffix our command and event type names with Command and Event. The answer is that no, it just creates noise. It turns out that humans are really rather good at knowing if a verb is an imperative ("Cook me a spicy burrito!") or in the past tense ("I cooked you a spicy burrito, but then my chihuahua ate it").
+
+## Building Our First Test
+
+Before we can write tests we need to declare a class for our aggregate:
+
+```csharp
+public class TabAggregate : AggregateRoot
+{
+    public TabAggregate(IAggregateBus aggregateBus)
+        :base(aggregateBus)
+    {
+    }
+}
+```
+
+The only requirement here is that TabAggregate inherit from AggregateRoot AND implement a public constructor accepting IAggregateBus.  The AggregateRoot base class holds the aggregate's Id and a little infrastructure related to event application (hence the dependency on IAggregateBus).
+
+At this point we're ready to stub in a test class and write an initial test
+
+```csharp
+[TestClass]
+public class TabTests : BDDTest<TabAggregate>
+{
+    [TestMethod]
+    public void CanOpenANewTab()
+    {
+        var testId = Guid.NewGuid();
+        var testTable = 42;
+        var testWaiter = "Derek";
+
+        Given()
+        .When(x => x.OpenTab(testId, testTable, testWaiter))
+        .Then(new TabOpened(testId, testTable, testWaiter));
+    }
+}
+```
